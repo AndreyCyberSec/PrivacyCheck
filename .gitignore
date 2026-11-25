@@ -1,0 +1,100 @@
+# ==============================
+# .NET / C#
+# ==============================
+
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+*.user
+*.suo
+*.cache
+*.pdb
+*.dll
+*.exe
+
+# ==============================
+# Visual Studio
+# ==============================
+
+.vs/
+*.userosscache
+*.sln.docstates
+
+# ==============================
+# JetBrains Rider
+# ==============================
+
+.idea/
+*.sln.iml
+
+# ==============================
+# Visual Studio Code
+# ==============================
+
+.vscode/
+
+# ==============================
+# Testes e cobertura
+# ==============================
+
+TestResults/
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# ==============================
+# Configurações locais e segredos
+# ==============================
+
+.env
+.env.*
+!.env.example
+
+secrets.json
+appsettings.Local.json
+appsettings.*.Local.json
+
+# ==============================
+# Bancos de dados locais
+# ==============================
+
+*.mdf
+*.ldf
+*.db
+*.sqlite
+*.sqlite3
+
+# ==============================
+# Logs e arquivos temporários
+# ==============================
+
+*.log
+*.tmp
+*.temp
+
+# ==============================
+# Relatórios e arquivos gerados
+# ==============================
+
+/reports/
+/generated/
+/artifacts/
+
+# ==============================
+# Sistema operacional
+# ==============================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Pacotes locais
+# ==============================
+
+packages/
+node_modules/
+```
