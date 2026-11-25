@@ -8,5 +8,10 @@ namespace PrivacyCheck.Domain.Enums
 {
     public enum AnalysisStatus
     {
+        Peding,
+        Running,
+        Completed,
+        Cancelled,
+        Failed
     }
 }
