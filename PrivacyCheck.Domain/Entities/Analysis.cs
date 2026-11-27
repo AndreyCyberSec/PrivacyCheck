@@ -56,7 +56,7 @@ namespace PrivacyCheck.Domain.Entities
             NormalizedDomain = normalizedDomain;
             AccessCodeHash = accessCodeHash;
 
-            Status = AnalysisStatus.Peding;
+            Status = AnalysisStatus.Pending;
             AttemptNumber = 1;
             CreatedAt = createdAt;
         }
