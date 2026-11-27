@@ -25,7 +25,7 @@ namespace PrivacyCheck.Domain.Entities
         {
         }
 
-        public Analysis(
+        private Analysis(
         string targetUrl,
         string normalizedDomain,
         string accessCodeHash,
@@ -59,6 +59,138 @@ namespace PrivacyCheck.Domain.Entities
             Status = AnalysisStatus.Peding;
             AttemptNumber = 1;
             CreatedAt = createdAt;
+        }
+
+        public static Analysis CreateAnalysis(string targetUrl, string normalizeDomain, string accessCodeHash, DateTimeOffset createdAt)
+        {
+            return new Analysis(targetUrl, normalizeDomain, accessCodeHash, createdAt);
+        }
+
+        public void Start(DateTimeOffset startedAt)
+        {
+            if (Status != AnalysisStatus.Pending)
+                throw new InvalidOperationException(
+                    "Somente análises pendentes podem ser iniciadas.");
+
+            if (CancellationRequestedAt.HasValue)
+                throw new InvalidOperationException(
+                    "Não é possível iniciar uma análise com cancelamento solicitado.");
+
+            if (startedAt < CreatedAt)
+                throw new ArgumentException(
+                    "A data de início não pode ser anterior à criação.");
+
+            Status = AnalysisStatus.Running;
+            StartedAt = startedAt;
+        }
+
+        public void Complete(DateTimeOffset completedAt)
+        {
+            if (Status != AnalysisStatus.Running)
+                throw new InvalidOperationException(
+                    "Somente análises em execução podem ser concluídas.");
+
+            if (CancellationRequestedAt.HasValue)
+                throw new InvalidOperationException(
+                    "Não é possível concluir uma análise com cancelamento solicitado.");
+
+            Finish(completedAt, AnalysisStatus.Completed);
+        }
+
+        public void RequestCancellation(DateTimeOffset requestedAt)
+        {
+            if (Status != AnalysisStatus.Pending &&
+                Status != AnalysisStatus.Running)
+            {
+                throw new InvalidOperationException(
+                    "Esta análise não pode mais ser cancelada.");
+            }
+
+            if (requestedAt < CreatedAt ||
+                (StartedAt.HasValue && requestedAt < StartedAt.Value))
+            {
+                throw new ArgumentException(
+                    "A data da solicitação de cancelamento é inválida.");
+            }
+
+            if (!CancellationRequestedAt.HasValue)
+                CancellationRequestedAt = requestedAt;
+        }
+
+        public void MarkAsCancelled(DateTimeOffset cancelledAt)
+        {
+            if (Status != AnalysisStatus.Pending &&
+                Status != AnalysisStatus.Running)
+            {
+                throw new InvalidOperationException(
+                    "Esta análise não pode ser cancelada.");
+            }
+
+            if (!CancellationRequestedAt.HasValue)
+                throw new InvalidOperationException(
+                    "O cancelamento precisa ser solicitado primeiro.");
+
+            Finish(cancelledAt, AnalysisStatus.Cancelled);
+        }
+
+        public void MarkAsFailed(DateTimeOffset failedAt)
+        {
+            if (Status != AnalysisStatus.Running)
+                throw new InvalidOperationException(
+                    "Somente análises em execução podem falhar.");
+
+            if (CancellationRequestedAt.HasValue)
+                throw new InvalidOperationException(
+                    "Uma análise com cancelamento solicitado deve ser tratada como cancelada.");
+
+            Finish(failedAt, AnalysisStatus.Failed);
+        }
+
+        public void Retry(DateTimeOffset retryAt)
+        {
+            if (Status != AnalysisStatus.Failed)
+                throw new InvalidOperationException(
+                    "Somente análises com falha podem ser reiniciadas.");
+
+            if (AttemptNumber >= 3)
+                throw new InvalidOperationException(
+                    "O limite máximo de 3 tentativas foi atingido.");
+
+            if (!CompletedAt.HasValue || !ExpiresAt.HasValue)
+                throw new InvalidOperationException(
+                    "A análise não possui datas de finalização válidas.");
+
+            if (retryAt < CompletedAt.Value)
+                throw new ArgumentException(
+                    "A nova tentativa não pode ocorrer antes da falha anterior.");
+
+            if (retryAt >= ExpiresAt.Value)
+                throw new InvalidOperationException(
+                    "O prazo de retenção desta análise expirou.");
+
+            Status = AnalysisStatus.Pending;
+            AttemptNumber++;
+
+            StartedAt = null;
+            CompletedAt = null;
+            ExpiresAt = null;
+            CancellationRequestedAt = null;
+        }
+
+        private void Finish(
+       DateTimeOffset finishedAt,
+       AnalysisStatus finalStatus)
+        {
+            if (finishedAt < CreatedAt ||
+                (StartedAt.HasValue && finishedAt < StartedAt.Value))
+            {
+                throw new ArgumentException(
+                    "A data de finalização não pode ser anterior à criação ou ao início.");
+            }
+
+            CompletedAt = finishedAt;
+            ExpiresAt = finishedAt.AddDays(30);
+            Status = finalStatus;
         }
 
     }
