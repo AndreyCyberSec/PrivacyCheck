@@ -146,7 +146,7 @@ namespace PrivacyCheck.Domain.Entities
             Finish(failedAt, AnalysisStatus.Failed);
         }
 
-        public void Retry(DateTimeOffset retryAt)
+        public AnalysisAttempt Retry(DateTimeOffset retryAt)
         {
             if (Status != AnalysisStatus.Failed)
                 throw new InvalidOperationException(
@@ -168,13 +168,21 @@ namespace PrivacyCheck.Domain.Entities
                 throw new InvalidOperationException(
                     "O prazo de retenção desta análise expirou.");
 
-            Status = AnalysisStatus.Pending;
+            var newAttempt = AnalysisAttempt.CreatedAnalysisAttempt(
+               IdAnalysis,
+               AttemptNumber + 1,
+               retryAt);
+
             AttemptNumber++;
+            Status = AnalysisStatus.Pending;
+            
 
             StartedAt = null;
             CompletedAt = null;
             ExpiresAt = null;
             CancellationRequestedAt = null;
+
+            return newAttempt;
         }
 
         private void Finish(

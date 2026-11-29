@@ -342,7 +342,76 @@ namespace Tests.Domain
 
             Assert.Throws<InvalidOperationException>(() =>
                 analysis.Retry(CreatedAt.AddMinutes(5)));
+        
         }
 
+
+        [Fact]
+        public void Retry_ShouldCreateNewAttempt()
+        {
+            var analysis = Analysis.CreateAnalysis(
+                "https://example.com",
+                "example.com",
+                "hash",
+                CreatedAt);
+
+            analysis.Start(CreatedAt.AddMinutes(5));
+            analysis.MarkAsFailed(CreatedAt.AddMinutes(10));
+
+            var retryAt = CreatedAt.AddMinutes(15);
+
+            var newAttempt = analysis.Retry(retryAt);
+
+            Assert.NotNull(newAttempt);
+            Assert.Equal(analysis.IdAnalysis, newAttempt.AnalysisId);
+            Assert.Equal(2, newAttempt.AttemptNumber);
+            Assert.Equal(AnalysisStatus.Pending, newAttempt.Status);
+            Assert.Equal(retryAt, newAttempt.CreatedAt);
+        }
+
+        [Fact]
+        public void Retry_ShouldPreserveAnalysisIdentity()
+        {
+            var analysis = Analysis.CreateAnalysis(
+                "https://example.com",
+                "example.com",
+                "hash",
+                CreatedAt);
+
+            var originalId = analysis.IdAnalysis;
+
+            analysis.Start(CreatedAt.AddMinutes(5));
+            analysis.MarkAsFailed(CreatedAt.AddMinutes(10));
+
+            analysis.Retry(CreatedAt.AddMinutes(15));
+
+            Assert.Equal(originalId, analysis.IdAnalysis);
+        }
+
+        [Fact]
+        public void Retry_ShouldRejectFourthAttempt()
+        {
+            var analysis = Analysis.CreateAnalysis(
+                "https://example.com",
+                "example.com",
+                "hash",
+                CreatedAt);
+
+            analysis.Start(CreatedAt.AddMinutes(5));
+            analysis.MarkAsFailed(CreatedAt.AddMinutes(10));
+
+            analysis.Retry(CreatedAt.AddMinutes(15));
+
+            analysis.Start(CreatedAt.AddMinutes(20));
+            analysis.MarkAsFailed(CreatedAt.AddMinutes(25));
+
+            analysis.Retry(CreatedAt.AddMinutes(30));
+
+            analysis.Start(CreatedAt.AddMinutes(35));
+            analysis.MarkAsFailed(CreatedAt.AddMinutes(40));
+
+            Assert.Throws<InvalidOperationException>(() =>
+                analysis.Retry(CreatedAt.AddMinutes(45)));
+        }
     }
 }
