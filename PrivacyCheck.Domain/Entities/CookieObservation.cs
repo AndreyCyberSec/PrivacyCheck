@@ -10,33 +10,26 @@ namespace PrivacyCheck.Domain.Entities
     public class CookieObservation
     {
         public Guid IdCookieObservation { get; private set; }
-
         public Guid AnalyzedPageId { get; private set; }
 
         public string Name { get; private set; } = string.Empty;
-
         public string? Domain { get; private set; }
-
         public string? Path { get; private set; }
 
         public DateTime? ExpiresAt { get; private set; }
+        public long? MaxAgeSeconds { get; private set; }
 
         public bool IsSecure { get; private set; }
-
         public bool IsHttpOnly { get; private set; }
 
         public CookieSameSite SameSite { get; private set; }
 
         public bool IsSessionCookie { get; private set; }
-
         public DateTime ObservedAt { get; private set; }
 
         public AnalyzedPage AnalyzedPage { get; private set; } = null!;
 
-        // Construtor utilizado pelo Entity Framework
-        protected CookieObservation()
-        {
-        }
+        protected CookieObservation() { }
 
         private CookieObservation(
             Guid analyzedPageId,
@@ -44,6 +37,7 @@ namespace PrivacyCheck.Domain.Entities
             string? domain,
             string? path,
             DateTime? expiresAt,
+            long? maxAgeSeconds,
             bool isSecure,
             bool isHttpOnly,
             CookieSameSite sameSite,
@@ -56,6 +50,7 @@ namespace PrivacyCheck.Domain.Entities
             Domain = domain;
             Path = path;
             ExpiresAt = expiresAt;
+            MaxAgeSeconds = maxAgeSeconds;
             IsSecure = isSecure;
             IsHttpOnly = isHttpOnly;
             SameSite = sameSite;
@@ -73,7 +68,8 @@ namespace PrivacyCheck.Domain.Entities
             bool isSecure = false,
             bool isHttpOnly = false,
             CookieSameSite sameSite = CookieSameSite.Unspecified,
-            bool isSessionCookie = true)
+            bool isSessionCookie = true,
+            long? maxAgeSeconds = null)
         {
             if (analyzedPageId == Guid.Empty)
                 throw new ArgumentException(
@@ -131,14 +127,22 @@ namespace PrivacyCheck.Domain.Entities
                     "A data de expiração informada é inválida.",
                     nameof(expiresAt));
 
-            if (isSessionCookie && expiresAt.HasValue)
+            if (maxAgeSeconds.HasValue && maxAgeSeconds.Value <= 0)
                 throw new ArgumentException(
-                    "Um cookie de sessão não deve possuir data de expiração persistente.",
+                    "O tempo de duração do cookie deve ser maior que zero.",
+                    nameof(maxAgeSeconds));
+
+            if (isSessionCookie &&
+                (expiresAt.HasValue || maxAgeSeconds.HasValue))
+                throw new ArgumentException(
+                    "Um cookie de sessão não deve possuir atributos de expiração persistente.",
                     nameof(expiresAt));
 
-            if (!isSessionCookie && !expiresAt.HasValue)
+            if (!isSessionCookie &&
+                !expiresAt.HasValue &&
+                !maxAgeSeconds.HasValue)
                 throw new ArgumentException(
-                    "Um cookie persistente deve possuir data de expiração.",
+                    "Um cookie persistente deve possuir Expires ou Max-Age.",
                     nameof(expiresAt));
 
             return new CookieObservation(
@@ -147,6 +151,7 @@ namespace PrivacyCheck.Domain.Entities
                 domain,
                 path,
                 expiresAt,
+                maxAgeSeconds,
                 isSecure,
                 isHttpOnly,
                 sameSite,

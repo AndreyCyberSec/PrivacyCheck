@@ -346,5 +346,99 @@ namespace Tests.Domain
                 firstCookie.IdCookieObservation,
                 secondCookie.IdCookieObservation);
         }
+
+
+        [Fact]
+        public void Create_PersistentCookieWithMaxAge_ShouldCreateSuccessfully()
+        {
+            // Arrange
+            var analyzedPageId = Guid.NewGuid();
+            var observedAt = DateTime.UtcNow;
+
+            // Act
+            var cookie = CookieObservation.Create(
+                analyzedPageId: analyzedPageId,
+                name: "persistent_cookie",
+                observedAt: observedAt,
+                isSessionCookie: false,
+                maxAgeSeconds: 3600);
+
+            // Assert
+            Assert.Equal(3600, cookie.MaxAgeSeconds);
+            Assert.Null(cookie.ExpiresAt);
+            Assert.False(cookie.IsSessionCookie);
+        }
+
+        [Fact]
+        public void Create_PersistentCookieWithExpiresAndMaxAge_ShouldPreserveBoth()
+        {
+            // Arrange
+            var expiresAt = DateTime.UtcNow.AddDays(7);
+
+            // Act
+            var cookie = CookieObservation.Create(
+                analyzedPageId: Guid.NewGuid(),
+                name: "persistent_cookie",
+                observedAt: DateTime.UtcNow,
+                expiresAt: expiresAt,
+                isSessionCookie: false,
+                maxAgeSeconds: 3600);
+
+            // Assert
+            Assert.Equal(expiresAt, cookie.ExpiresAt);
+            Assert.Equal(3600, cookie.MaxAgeSeconds);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(-3600)]
+        public void Create_WithInvalidMaxAge_ShouldThrowArgumentException(
+            long maxAgeSeconds)
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentException>(() =>
+                CookieObservation.Create(
+                    analyzedPageId: Guid.NewGuid(),
+                    name: "test_cookie",
+                    observedAt: DateTime.UtcNow,
+                    isSessionCookie: false,
+                    maxAgeSeconds: maxAgeSeconds));
+
+            // Assert
+            Assert.Equal("maxAgeSeconds", exception.ParamName);
+        }
+
+        [Fact]
+        public void Create_SessionCookieWithMaxAge_ShouldThrowArgumentException()
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentException>(() =>
+                CookieObservation.Create(
+                    analyzedPageId: Guid.NewGuid(),
+                    name: "session_cookie",
+                    observedAt: DateTime.UtcNow,
+                    isSessionCookie: true,
+                    maxAgeSeconds: 3600));
+
+            // Assert
+            Assert.Equal("expiresAt", exception.ParamName);
+        }
+
+        [Fact]
+        public void Create_PersistentCookieWithoutExpiresOrMaxAge_ShouldThrowArgumentException()
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentException>(() =>
+                CookieObservation.Create(
+                    analyzedPageId: Guid.NewGuid(),
+                    name: "persistent_cookie",
+                    observedAt: DateTime.UtcNow,
+                    isSessionCookie: false));
+
+            // Assert
+            Assert.Equal("expiresAt", exception.ParamName);
+        }
+
     }
 }
