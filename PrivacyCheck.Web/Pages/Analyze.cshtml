@@ -1,0 +1,23 @@
+@page
+@model AnalyzeModel
+@{
+    ViewData["Title"] = "Analisar site";
+}
+
+<section class="card narrow">
+    <p class="eyebrow">Nova analise</p>
+    <h1>Analisar um site</h1>
+    <p class="muted">Informe o endereco de um site publico. A analise roda no servidor e voce recebera um codigo para consultar o relatorio.</p>
+
+    <form method="post" class="stack">
+        <label for="targetUrl">Endereco do site</label>
+        <input id="targetUrl" name="TargetUrl" value="@Model.TargetUrl" placeholder="https://exemplo.com" required />
+        <label class="check"><input type="checkbox" name="AcceptedTerms" value="true" @(Model.AcceptedTerms ? "checked" : "") /> Li e aceito os <a asp-page="/Terms" target="_blank">Termos de Uso</a> e entendo os limites da analise.</label>
+        <button type="submit">Iniciar analise</button>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <p class="msg error">@Model.Error</p>
+    }
+</section>

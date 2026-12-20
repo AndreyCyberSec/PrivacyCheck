@@ -1,11 +1,6 @@
-﻿using PrivacyCheck.Domain.Enums;
+using PrivacyCheck.Domain.Enums;
 using System.Security.Cryptography;
 using System.Text;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PrivacyCheck.Domain.Entities
 {
@@ -19,7 +14,7 @@ namespace PrivacyCheck.Domain.Entities
 
         public string NormalizedUrl { get; private set; } = string.Empty;
 
-        public string NormalizedUrlHash { get; private set; }
+        public string NormalizedUrlHash { get; private set; } = string.Empty;
 
         public int? HttpStatusCode { get; private set; }
 
@@ -70,7 +65,7 @@ namespace PrivacyCheck.Domain.Entities
         {
             if (analysisAttemptId == Guid.Empty)
                 throw new ArgumentException(
-                    "O identificador da tentativa é obrigatório.",
+                    "O identificador da tentativa � obrigat�rio.",
                     nameof(analysisAttemptId));
 
             ValidateUrl(url, nameof(url));
@@ -79,7 +74,7 @@ namespace PrivacyCheck.Domain.Entities
             if (depth < 0)
                 throw new ArgumentOutOfRangeException(
                     nameof(depth),
-                    "A profundidade não pode ser negativa.");
+                    "A profundidade n�o pode ser negativa.");
 
             return new AnalyzedPage(
                 analysisAttemptId,
@@ -93,11 +88,11 @@ namespace PrivacyCheck.Domain.Entities
         {
             if (Status != AnalyzedPageStatus.Pending)
                 throw new InvalidOperationException(
-                    "Somente páginas pendentes podem ser processadas.");
+                    "Somente p�ginas pendentes podem ser processadas.");
 
             if (startedAt < DiscoveredAt)
                 throw new ArgumentException(
-                    "A data de início não pode ser anterior à descoberta.",
+                    "A data de in�cio n�o pode ser anterior � descoberta.",
                     nameof(startedAt));
 
             StartedAt = startedAt;
@@ -111,14 +106,14 @@ namespace PrivacyCheck.Domain.Entities
         {
             if (Status != AnalyzedPageStatus.Processing)
                 throw new InvalidOperationException(
-                    "Somente páginas em processamento podem ser concluídas.");
+                    "Somente p�ginas em processamento podem ser conclu�das.");
 
             ValidateFinishDate(analyzedAt);
             ValidateHttpStatusCode(httpStatusCode);
 
             if (contentType?.Length > 200)
                 throw new ArgumentException(
-                    "O tipo de conteúdo não pode exceder 200 caracteres.",
+                    "O tipo de conte�do n�o pode exceder 200 caracteres.",
                     nameof(contentType));
 
             HttpStatusCode = httpStatusCode;
@@ -133,18 +128,18 @@ namespace PrivacyCheck.Domain.Entities
         {
             if (Status != AnalyzedPageStatus.Processing)
                 throw new InvalidOperationException(
-                    "Somente páginas em processamento podem falhar.");
+                    "Somente p�ginas em processamento podem falhar.");
 
             ValidateFinishDate(failedAt);
 
             if (string.IsNullOrWhiteSpace(failureReason))
                 throw new ArgumentException(
-                    "O motivo da falha é obrigatório.",
+                    "O motivo da falha � obrigat�rio.",
                     nameof(failureReason));
 
             if (failureReason.Trim().Length > 2000)
                 throw new ArgumentException(
-                    "O motivo da falha não pode exceder 2000 caracteres.",
+                    "O motivo da falha n�o pode exceder 2000 caracteres.",
                     nameof(failureReason));
 
             FailureReason = failureReason.Trim();
@@ -156,11 +151,11 @@ namespace PrivacyCheck.Domain.Entities
         {
             if (Status != AnalyzedPageStatus.Pending)
                 throw new InvalidOperationException(
-                    "Somente páginas pendentes podem ser ignoradas.");
+                    "Somente p�ginas pendentes podem ser ignoradas.");
 
             if (skippedAt < DiscoveredAt)
                 throw new ArgumentException(
-                    "A data de exclusão não pode ser anterior à descoberta.",
+                    "A data de exclus�o n�o pode ser anterior � descoberta.",
                     nameof(skippedAt));
 
             AnalyzedAt = skippedAt;
@@ -173,7 +168,7 @@ namespace PrivacyCheck.Domain.Entities
 
             if (finishDate < minimumDate)
                 throw new ArgumentException(
-                    "A data de finalização não pode ser anterior à descoberta ou ao início.",
+                    "A data de finaliza��o n�o pode ser anterior � descoberta ou ao in�cio.",
                     nameof(finishDate));
         }
 
@@ -181,7 +176,7 @@ namespace PrivacyCheck.Domain.Entities
         {
             if (string.IsNullOrWhiteSpace(url))
                 throw new ArgumentException(
-                    "A URL é obrigatória.",
+                    "A URL � obrigat�ria.",
                     parameterName);
 
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
@@ -189,7 +184,7 @@ namespace PrivacyCheck.Domain.Entities
                  uri.Scheme != Uri.UriSchemeHttps))
             {
                 throw new ArgumentException(
-                    "A URL informada é inválida.",
+                    "A URL informada � inv�lida.",
                     parameterName);
             }
         }
@@ -198,7 +193,7 @@ namespace PrivacyCheck.Domain.Entities
         {
             if (string.IsNullOrWhiteSpace(normalizedUrl))
                 throw new ArgumentException(
-                    "A URL normalizada é obrigatória.",
+                    "A URL normalizada � obrigat�ria.",
                     nameof(normalizedUrl));
 
             if (!Uri.TryCreate(
@@ -209,7 +204,7 @@ namespace PrivacyCheck.Domain.Entities
                  uri.Scheme != Uri.UriSchemeHttps))
             {
                 throw new ArgumentException(
-                    "A URL normalizada é inválida.",
+                    "A URL normalizada � inv�lida.",
                     nameof(normalizedUrl));
             }
         }
@@ -219,7 +214,7 @@ namespace PrivacyCheck.Domain.Entities
             if (statusCode < 100 || statusCode > 599)
                 throw new ArgumentOutOfRangeException(
                     nameof(statusCode),
-                    "O código HTTP deve estar entre 100 e 599.");
+                    "O c�digo HTTP deve estar entre 100 e 599.");
         }
 
         private static string GenerateUrlHash(string normalizedUrl)

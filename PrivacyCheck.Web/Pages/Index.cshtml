@@ -1,10 +1,38 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero">
+    <div>
+        <p class="eyebrow">Analise informativa de privacidade</p>
+        <h1>Entenda como um site trata dados pessoais.</h1>
+        <p class="lead">O PrivacyCheck analisa paginas publicas e mostra indicadores observaveis sobre politicas, cookies, formularios e servicos de terceiros. Nao e auditoria juridica nem certificacao LGPD.</p>
+        <div class="row hero-actions">
+            <a class="btn-link" asp-page="/Analyze">Analisar um site</a>
+            <a class="btn-link secondary" asp-page="/Lookup">Consultar analise existente</a>
+        </div>
+    </div>
+</section>
+
+<div class="grid">
+    <section class="card">
+        <h2>O que a ferramenta verifica</h2>
+        <ul class="plain">
+            <li><strong>Politicas</strong> <span class="muted">- links para politica de privacidade/cookies.</span></li>
+            <li><strong>Formularios</strong> <span class="muted">- campos que podem coletar dados pessoais.</span></li>
+            <li><strong>Cookies e terceiros</strong> <span class="muted">- cookies observados e dominios externos.</span></li>
+            <li><strong>Seguranca</strong> <span class="muted">- uso de HTTPS na pagina analisada.</span></li>
+        </ul>
+    </section>
+    <section class="card">
+        <h2>Limites importantes</h2>
+        <ul class="plain">
+            <li>Analisa apenas paginas publicas (sem login e sem envio de formularios).</li>
+            <li>Resultados indicam evidencias encontradas, nao conformidade legal.</li>
+            <li>Relatorios ficam disponiveis por ate 30 dias e podem ser excluidos pelo codigo.</li>
+        </ul>
+        <p class="muted small">Consulte os <a asp-page="/Terms">Termos de Uso</a> antes de iniciar uma analise.</p>
+    </section>
 </div>

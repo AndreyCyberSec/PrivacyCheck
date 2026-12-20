@@ -1,8 +1,20 @@
-﻿@page
+@page
 @model PrivacyModel
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Politica de Privacidade";
 }
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="card">
+    <p class="eyebrow">Privacidade</p>
+    <h1>Politica de Privacidade</h1>
+    <p>Esta pagina descreve como o PrivacyCheck trata dados ao oferecer o servico.</p>
+    <h2>Dados informados pelo usuario</h2>
+    <p class="muted">A ferramenta recebe a URL informada para analise e o codigo de acesso para consulta/exclusao. Nao e necessario cadastro ou e-mail.</p>
+    <h2>Dados coletados na analise</h2>
+    <p class="muted">O sistema acessa apenas paginas publicas da URL informada e registra evidencias tecnicas (ex.: links de politica, cookies observados, campos de formulario detectados e dominios de terceiros). O sistema nao envia formularios, nao acessa areas autenticadas e nao armazena valores preenchidos em formularios.</p>
+    <h2>Armazenamento e retencao</h2>
+    <p class="muted">Os relatorios sao armazenados por ate 30 dias e entao removidos automaticamente. O usuario pode solicitar exclusao antes desse prazo pelo codigo de acesso.</p>
+    <h2>Codigo de acesso</h2>
+    <p class="muted">O codigo e exibido apenas no momento da criacao. O sistema armazena somente um hash do codigo. Qualquer pessoa com o codigo pode consultar o relatorio durante a retencao.</p>
+    <h2>Seguranca</h2>
+    <p class="muted">Sao aplicadas validacoes de URL para bloquear enderecos locais/privados e limites de navegacao. Ainda assim, nenhum sistema e isento de riscos.</p>
+</section>

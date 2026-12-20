@@ -1,0 +1,251 @@
+@page
+@model AnalysisModel
+@{
+    ViewData["Title"] = "Resultado da analise";
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <section class="card"><p class="msg error">@Model.Error</p><p><a asp-page="/Lookup">Voltar para consulta</a></p></section>
+}
+else if (Model.Analysis is not null)
+{
+    @if (Model.JustCreated)
+    {
+        <div class="msg success">
+            <p><strong>Analise criada.</strong> Guarde este codigo (exibido uma unica vez):</p>
+            <p class="code">@Model.Code</p>
+        </div>
+    }
+
+    <section class="card result" id="analysis-card" data-analysis-id="@Model.Analysis.AnalysisId" data-status="@Model.Analysis.Status">
+        <div class="result-head">
+            <div>
+                <p class="eyebrow">Analise</p>
+                <h1 class="h1-result">@Model.Analysis.NormalizedDomain</h1>
+                <p class="muted">@Model.Analysis.TargetUrl</p>
+            </div>
+            <div class="row">
+                <span class="badge @Model.Analysis.Status.ToLower()">@Model.Analysis.Status</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Code) && Model.Analysis.Status is "Completed" or "Failed" or "Cancelled")
+                {
+                    <a class="btn-link" href="@Model.ApiBaseUrl/api/reports/by-code/@Uri.EscapeDataString(Model.Code)/pdf" target="_blank">Baixar PDF</a>
+                }
+            </div>
+        </div>
+
+        <div class="meta">
+            <div><span class="k">Codigo</span><span class="code-sm">@Model.Code</span></div>
+            <div><span class="k">Criada em</span><span>@Model.Analysis.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span></div>
+            <div><span class="k">Concluida</span><span>@(Model.Analysis.CompletedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</span></div>
+            <div><span class="k">Expira em</span><span>@(Model.Analysis.ExpiresAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</span></div>
+        </div>
+
+        <div class="row actions-row">
+            <form method="post" asp-page-handler="Refresh"><input type="hidden" name="Code" value="@Model.Code" /><button type="submit" class="secondary-btn">Atualizar</button></form>
+            @if (Model.Analysis.Status is "Pending" or "Running")
+            {
+                <form method="post" asp-page-handler="Cancel"><input type="hidden" name="Code" value="@Model.Code" /><button type="submit" class="danger">Cancelar analise</button></form>
+            }
+            <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Excluir este relatorio? Esta acao nao pode ser desfeita.');"><input type="hidden" name="Code" value="@Model.Code" /><button type="submit" class="danger">Excluir relatorio</button></form>
+        </div>
+
+        @foreach (var attempt in Model.Analysis.Attempts)
+        {
+            <div class="attempt">
+                <h2>Tentativa @attempt.AttemptNumber <span class="badge small @attempt.Status.ToLower()">@attempt.Status</span></h2>
+                @if (!string.IsNullOrWhiteSpace(attempt.FailureMessage)) { <p class="msg error">@attempt.FailureMessage</p> }
+                <ul class="steps">
+                    @foreach (var step in attempt.Steps)
+                    {
+                        <li>
+                            <span class="dot @step.Status.ToLower()"></span>
+                            <div>
+                                <strong>@step.Name</strong> <span class="muted">- @step.Description</span>
+                                <div class="muted small">@step.Status @(step.CompletedAt is null ? "" : $"({step.CompletedAt.Value.ToLocalTime():HH:mm:ss})")</div>
+                                @if (!string.IsNullOrWhiteSpace(step.FailureReason)) { <div class="muted small">@step.FailureReason</div> }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </section>
+
+    @if (Model.Report is not null)
+    {
+        <section class="card">
+            <h2>Resumo em linguagem simples</h2>
+            <p class="muted">Este resultado mostra <strong>sinais</strong> encontrados em paginas publicas. Nao e uma nota e nao confirma se o site esta "certo" ou "errado" perante a LGPD.</p>
+            <div class="summary-grid">
+                <div class="summary-item ok"><span class="summary-num">@Model.IdentifiedCount</span><span class="summary-label">sinais encontrados</span></div>
+                <div class="summary-item warn"><span class="summary-num">@Model.PartialCount</span><span class="summary-label">sinais parciais</span></div>
+                <div class="summary-item bad"><span class="summary-num">@Model.NotIdentifiedCount</span><span class="summary-label">nao encontrados</span></div>
+                <div class="summary-item info"><span class="summary-num">@Model.NotVerifiableCount</span><span class="summary-label">nao foi possivel confirmar</span></div>
+            </div>
+            <div class="msg info" style="margin-top:14px">
+                <strong>Como ler:</strong> "Nao encontrado" significa que nao vimos evidencia nas paginas analisadas; o site pode ter isso em outra pagina. "Nao verificavel" significa que a analise automatica nao conseguiu confirmar.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <h2>Indicadores</h2>
+                    <p class="muted">Cada item abaixo responde uma pergunta simples sobre o site.</p>
+                </div>
+                <span class="muted small">Mostrando @Model.PagedFindings.From-@Model.PagedFindings.To de @Model.PagedFindings.TotalItems</span>
+            </div>
+            @if (Model.Report.Findings.Count == 0) { <p class="muted">Nenhum indicador registrado ainda. Se a analise estiver em andamento, aguarde.</p> }
+            <div class="findings">
+                @foreach (var f in Model.PagedFindings.Items)
+                {
+                    <div class="finding">
+                        <div class="finding-head">
+                            <strong>@f.Title</strong>
+                            <span class="badge small @StatusClass(f.Status)">@AnalysisModel.FriendlyStatus(f.Status)</span>
+                        </div>
+                        <p class="small muted">@AnalysisModel.FriendlyFinding(f.Code)</p>
+                        <p>@f.Description</p>
+                        <p class="small"><span class="k">O que isso significa:</span> <span class="muted">@AnalysisModel.StatusHelp(f.Status)</span></p>
+                        @foreach (var ev in f.Evidences.Take(2))
+                        {
+                            <p class="small evidence"><span class="k">Evidencia encontrada:</span> <span class="muted">@ev.Content</span></p>
+                        }
+                    </div>
+                }
+            </div>
+            @if (Model.PagedFindings.TotalPages > 1)
+            {
+                <div class="pager">
+                    <a class="pager-btn @(Model.PagedFindings.HasPrev ? "" : "disabled")" href="@(Model.PagedFindings.HasPrev ? Model.PageUrl(fp: Model.PagedFindings.Current - 1) : null)">Anterior</a>
+                    <span class="muted small">Pagina @Model.PagedFindings.Current de @Model.PagedFindings.TotalPages</span>
+                    <a class="pager-btn @(Model.PagedFindings.HasNext ? "" : "disabled")" href="@(Model.PagedFindings.HasNext ? Model.PageUrl(fp: Model.PagedFindings.Current + 1) : null)">Proxima</a>
+                </div>
+            }
+        </section>
+
+        <div class="grid">
+            <section class="card">
+                <div class="section-head">
+                    <div>
+                        <h2>Cookies observados</h2>
+                        <p class="muted small">Cookies sao arquivos que o site salva no navegador. Alguns sao necessarios; outros podem rastrear uso.</p>
+                    </div>
+                    <span class="muted small">@Model.PagedCookies.TotalItems</span>
+                </div>
+                @if (Model.Report.Cookies.Count == 0) { <p class="muted">Nenhum cookie observado na pagina inicial.</p> }
+                else {
+                    <ul class="plain">
+                    @foreach (var c in Model.PagedCookies.Items)
+                    {
+                        <li>
+                            <strong>@c.Name</strong> <span class="muted">(@(c.Domain ?? "-"))</span>
+                            <div class="small muted">Seguro (HTTPS): @(c.IsSecure ? "sim" : "nao") | Bloqueado para scripts: @(c.IsHttpOnly ? "sim" : "nao") | SameSite: @c.SameSite</div>
+                        </li>
+                    }
+                    </ul>
+                    @if (Model.PagedCookies.TotalPages > 1)
+                    {
+                        <div class="pager">
+                            <a class="pager-btn @(Model.PagedCookies.HasPrev ? "" : "disabled")" href="@(Model.PagedCookies.HasPrev ? Model.PageUrl(cp: Model.PagedCookies.Current - 1) : null)">Anterior</a>
+                            <span class="muted small">@Model.PagedCookies.Current/@Model.PagedCookies.TotalPages</span>
+                            <a class="pager-btn @(Model.PagedCookies.HasNext ? "" : "disabled")" href="@(Model.PagedCookies.HasNext ? Model.PageUrl(cp: Model.PagedCookies.Current + 1) : null)">Proxima</a>
+                        </div>
+                    }
+                }
+            </section>
+            <section class="card">
+                <div class="section-head">
+                    <div>
+                        <h2>Terceiros observados</h2>
+                        <p class="muted small">Servicos externos carregados pelo site (ex.: analytics, anuncios, fontes, videos).</p>
+                    </div>
+                    <span class="muted small">@Model.PagedThirdParties.TotalItems</span>
+                </div>
+                @if (Model.Report.ThirdParties.Count == 0) { <p class="muted">Nenhum dominio de terceiro observado na pagina inicial.</p> }
+                else {
+                    <ul class="plain">
+                    @foreach (var t in Model.PagedThirdParties.Items)
+                    {
+                        <li><strong>@t.Domain</strong> <div class="small muted">Tipo: @t.Type | Como apareceu: @t.Method</div></li>
+                    }
+                    </ul>
+                    @if (Model.PagedThirdParties.TotalPages > 1)
+                    {
+                        <div class="pager">
+                            <a class="pager-btn @(Model.PagedThirdParties.HasPrev ? "" : "disabled")" href="@(Model.PagedThirdParties.HasPrev ? Model.PageUrl(tp: Model.PagedThirdParties.Current - 1) : null)">Anterior</a>
+                            <span class="muted small">@Model.PagedThirdParties.Current/@Model.PagedThirdParties.TotalPages</span>
+                            <a class="pager-btn @(Model.PagedThirdParties.HasNext ? "" : "disabled")" href="@(Model.PagedThirdParties.HasNext ? Model.PageUrl(tp: Model.PagedThirdParties.Current + 1) : null)">Proxima</a>
+                        </div>
+                    }
+                }
+            </section>
+        </div>
+
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <h2>Paginas analisadas</h2>
+                    <p class="muted small">Apenas paginas publicas encontradas a partir da URL informada.</p>
+                </div>
+                <span class="muted small">Mostrando @Model.PagedPages.From-@Model.PagedPages.To de @Model.PagedPages.TotalItems</span>
+            </div>
+            @if (Model.Report.Pages.Count == 0) { <p class="muted">Nenhuma pagina registrada.</p> }
+            else {
+                <ul class="plain">
+                @foreach (var p in Model.PagedPages.Items)
+                {
+                    <li><span class="badge small @p.Status.ToLower()">@p.Status</span> <span class="muted">@p.Url</span> <span class="small muted">(@(p.HttpStatusCode?.ToString() ?? "sem status"))</span></li>
+                }
+                </ul>
+                @if (Model.PagedPages.TotalPages > 1)
+                {
+                    <div class="pager">
+                        <a class="pager-btn @(Model.PagedPages.HasPrev ? "" : "disabled")" href="@(Model.PagedPages.HasPrev ? Model.PageUrl(pp: Model.PagedPages.Current - 1) : null)">Anterior</a>
+                        <span class="muted small">Pagina @Model.PagedPages.Current de @Model.PagedPages.TotalPages</span>
+                        <a class="pager-btn @(Model.PagedPages.HasNext ? "" : "disabled")" href="@(Model.PagedPages.HasNext ? Model.PageUrl(pp: Model.PagedPages.Current + 1) : null)">Proxima</a>
+                    </div>
+                }
+            }
+        </section>
+    }
+
+    <section class="card note">
+        <h2>Aviso importante</h2>
+        <p>Resultado informativo e educativo. A ausencia de um indicador nao prova inexistencia da pratica. A analise e limitada a paginas publicas e nao constitui auditoria juridica ou certificacao LGPD.</p>
+    </section>
+}
+
+@section Scripts {
+<script>
+(function () {
+  const card = document.getElementById('analysis-card');
+  if (!card) return;
+  const status = card.dataset.status;
+  if (status !== 'Pending' && status !== 'Running') return;
+  const id = card.dataset.analysisId;
+  let tries = 0;
+  const timer = setInterval(async function () {
+    tries++; if (tries > 120) { clearInterval(timer); return; }
+    try {
+      const res = await fetch('?handler=Status&id=' + encodeURIComponent(id));
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.status && data.status !== status) { window.location.reload(); }
+    } catch { }
+  }, 3000);
+})();
+</script>
+}
+
+@functions {
+    string StatusClass(string status) => status switch
+    {
+        "Identified" => "completed",
+        "PartiallyIdentified" => "running",
+        "NotIdentified" => "failed",
+        "NotVerifiable" => "notverifiable",
+        _ => "notverifiable"
+    };
+}

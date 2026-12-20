@@ -1,0 +1,24 @@
+@page
+@model LookupModel
+@{
+    ViewData["Title"] = "Consultar analise";
+}
+
+<section class="card narrow">
+    <p class="eyebrow">Consulta</p>
+    <h1>Consultar analise existente</h1>
+    <p class="muted">Informe o codigo de acesso recebido ao criar a analise. Qualquer pessoa com o codigo pode consultar o relatorio durante o periodo de retencao.</p>
+
+    <form method="post" class="stack">
+        <label for="accessCode">Codigo de acesso</label>
+        <input id="accessCode" name="AccessCode" value="@Model.AccessCode" placeholder="Ex.: ABCD2345" required />
+        <div class="row">
+            <button type="submit">Consultar</button>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <p class="msg error">@Model.Error</p>
+    }
+</section>
