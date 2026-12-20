@@ -52,7 +52,7 @@ public class CookieObservationConfiguration
 
         // Data de expiração
         builder.Property(c => c.ExpiresAt)
-            .HasColumnType("datetimeoffset");
+            .HasColumnType("datetime2");
 
         // Duração máxima em segundos
         builder.Property(c => c.MaxAgeSeconds);
@@ -60,7 +60,7 @@ public class CookieObservationConfiguration
         // Data de observação
         builder.Property(c => c.ObservedAt)
             .IsRequired()
-            .HasColumnType("datetimeoffset");
+            .HasColumnType("datetime2");
 
         // Relacionamento AnalyzedPage 1:N CookieObservation
         builder.HasOne(c => c.AnalyzedPage)

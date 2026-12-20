@@ -43,7 +43,7 @@ public class ThirdPartyObservationConfiguration
         // Data da observação
         builder.Property(t => t.ObservedAt)
             .IsRequired()
-            .HasColumnType("datetimeoffset");
+            .HasColumnType("datetime2");
 
         // Relacionamento AnalyzedPage 1:N ThirdPartyObservation
         builder.HasOne(t => t.AnalyzedPage)

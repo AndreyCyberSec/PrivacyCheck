@@ -1,4 +1,6 @@
 ﻿using PrivacyCheck.Domain.Enums;
+using System.Security.Cryptography;
+using System.Text;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +18,8 @@ namespace PrivacyCheck.Domain.Entities
         public string Url { get; private set; } = string.Empty;
 
         public string NormalizedUrl { get; private set; } = string.Empty;
+
+        public string NormalizedUrlHash { get; private set; }
 
         public int? HttpStatusCode { get; private set; }
 
@@ -50,6 +54,7 @@ namespace PrivacyCheck.Domain.Entities
             AnalysisAttemptId = analysisAttemptId;
             Url = url.Trim();
             NormalizedUrl = normalizedUrl.Trim();
+            NormalizedUrlHash = GenerateUrlHash(normalizedUrl);
             Depth = depth;
             DiscoveredAt = discoveredAt;
 
@@ -215,6 +220,14 @@ namespace PrivacyCheck.Domain.Entities
                 throw new ArgumentOutOfRangeException(
                     nameof(statusCode),
                     "O código HTTP deve estar entre 100 e 599.");
+        }
+
+        private static string GenerateUrlHash(string normalizedUrl)
+        {
+            byte[] hashBytes = SHA256.HashData(
+                Encoding.UTF8.GetBytes(normalizedUrl));
+
+            return Convert.ToHexString(hashBytes);
         }
     }
 }

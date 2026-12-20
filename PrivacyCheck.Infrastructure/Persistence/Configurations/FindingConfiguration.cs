@@ -58,7 +58,7 @@ public class FindingConfiguration
         // Data de criação
         builder.Property(f => f.CreatedAt)
             .IsRequired()
-            .HasColumnType("datetimeoffset");
+            .HasColumnType("datetime2");
 
         // Relacionamento AnalysisAttempt 1:N Finding
         builder.HasOne(f => f.AnalysisAttempt)
@@ -72,13 +72,23 @@ public class FindingConfiguration
             .HasForeignKey(f => f.AnalyzedPageId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Índice para consultas por tentativa
-        builder.HasIndex(f => f.AnalysisAttemptId);
+        // Unicidade dos resultados associados a uma página
+        builder.HasIndex(f => new
+        {
+            f.AnalysisAttemptId,
+            f.Code,
+            f.AnalyzedPageId
+        })
+        .IsUnique()
+        .HasFilter("[AnalyzedPageId] IS NOT NULL");
 
-        // Índice para consultas por código
-        builder.HasIndex(f => f.Code);
-
-        // Índice para consultas por status
-        builder.HasIndex(f => f.Status);
+        // Unicidade dos resultados gerais da tentativa
+        builder.HasIndex(f => new
+        {
+            f.AnalysisAttemptId,
+            f.Code
+        })
+        .IsUnique()
+        .HasFilter("[AnalyzedPageId] IS NULL");
     }
 }

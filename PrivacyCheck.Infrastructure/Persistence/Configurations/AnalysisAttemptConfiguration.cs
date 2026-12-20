@@ -1,4 +1,4 @@
-
+ï»¿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PrivacyCheck.Domain.Entities;
@@ -13,7 +13,7 @@ public class AnalysisAttemptConfiguration
         // Nome da tabela
         builder.ToTable("AnalysisAttempts");
 
-        // Chave primária
+        // Chave primÃ¡ria
         builder.HasKey(a => a.IdAnalysisAttempt);
 
         builder.Property(a => a.IdAnalysisAttempt)
@@ -23,7 +23,7 @@ public class AnalysisAttemptConfiguration
         builder.Property(a => a.AnalysisId)
             .IsRequired();
 
-        // Número da tentativa
+        // NÃºmero da tentativa
         builder.Property(a => a.AttemptNumber)
             .IsRequired();
 
@@ -44,11 +44,11 @@ public class AnalysisAttemptConfiguration
         builder.Property(a => a.CompletedAt)
             .HasColumnType("datetimeoffset");
 
-        // Motivo técnico da falha
+        // Motivo tÃ©cnico da falha
         builder.Property(a => a.FailureReason)
             .HasMaxLength(2000);
 
-        // Mensagem simplificada para o usuário
+        // Mensagem simplificada para o usuÃ¡rio
         builder.Property(a => a.FailureMessage)
             .HasMaxLength(500);
 
@@ -58,7 +58,7 @@ public class AnalysisAttemptConfiguration
             .HasForeignKey(a => a.AnalysisId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Impede tentativas duplicadas dentro da mesma análise
+        // Impede tentativas duplicadas dentro da mesma anÃ¡lise
         builder.HasIndex(a => new
         {
             a.AnalysisId,
@@ -67,3 +67,4 @@ public class AnalysisAttemptConfiguration
         .IsUnique();
     }
 }
+

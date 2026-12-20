@@ -1,4 +1,4 @@
-
+ï»¿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PrivacyCheck.Domain.Entities;
@@ -12,7 +12,7 @@ public class AnalysisConfiguration : IEntityTypeConfiguration<Analysis>
         // Nome da tabela
         builder.ToTable("Analyses");
 
-        // Chave primária
+        // Chave primÃ¡ria
         builder.HasKey(a => a.IdAnalysis);
 
         // Identificador
@@ -24,23 +24,23 @@ public class AnalysisConfiguration : IEntityTypeConfiguration<Analysis>
             .IsRequired()
             .HasMaxLength(2048);
 
-        // Domínio normalizado
+        // DomÃ­nio normalizado
         builder.Property(a => a.NormalizedDomain)
             .IsRequired()
             .HasMaxLength(253);
 
-        // Hash do código de consulta
+        // Hash do cÃ³digo de consulta
         builder.Property(a => a.AccessCodeHash)
             .IsRequired()
             .HasMaxLength(255);
 
-        // Status da análise
+        // Status da anÃ¡lise
         builder.Property(a => a.Status)
             .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(20);
 
-        // Número da tentativa atual
+        // NÃºmero da tentativa atual
         builder.Property(a => a.AttemptNumber)
             .IsRequired();
 
@@ -61,9 +61,10 @@ public class AnalysisConfiguration : IEntityTypeConfiguration<Analysis>
         builder.Property(a => a.CancellationRequestedAt)
             .HasColumnType("datetimeoffset");
 
-        // Índices
+        // Ãndices
         builder.HasIndex(a => a.NormalizedDomain);
 
         builder.HasIndex(a => a.ExpiresAt);
     }
 }
+

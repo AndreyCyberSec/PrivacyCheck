@@ -1,4 +1,4 @@
-
+ï»¿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PrivacyCheck.Domain.Entities;
@@ -13,7 +13,7 @@ public class AnalyzedPageConfiguration
         // Nome da tabela
         builder.ToTable("AnalyzedPages");
 
-        // Chave primária
+        // Chave primÃ¡ria
         builder.HasKey(p => p.IdAnalyzedPage);
 
         builder.Property(p => p.IdAnalyzedPage)
@@ -33,10 +33,16 @@ public class AnalyzedPageConfiguration
             .IsRequired()
             .HasMaxLength(2048);
 
-        // Código HTTP
+        builder.Property(p => p.NormalizedUrlHash)
+    .IsRequired()
+    .HasMaxLength(64)
+    .IsUnicode(false)
+    .IsFixedLength();
+
+        // CÃ³digo HTTP
         builder.Property(p => p.HttpStatusCode);
 
-        // Tipo de conteúdo
+        // Tipo de conteÃºdo
         builder.Property(p => p.ContentType)
             .HasMaxLength(200);
 
@@ -75,8 +81,8 @@ public class AnalyzedPageConfiguration
         builder.HasIndex(p => new
         {
             p.AnalysisAttemptId,
-            p.NormalizedUrl
-        })
-        .IsUnique();
+            p.NormalizedUrlHash
+        }).IsUnique();
     }
 }
+

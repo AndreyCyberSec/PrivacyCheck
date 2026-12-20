@@ -45,7 +45,7 @@ public class EvidenceConfiguration
         // Data de criação
         builder.Property(e => e.CollectedAt)
             .IsRequired()
-            .HasColumnType("datetimeoffset");
+            .HasColumnType("datetime2");
 
         // Relacionamento Finding 1:N Evidence
         builder.HasOne(e => e.Finding)

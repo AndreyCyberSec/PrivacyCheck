@@ -1,4 +1,4 @@
-
+ï»¿
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PrivacyCheck.Domain.Entities;
@@ -13,7 +13,7 @@ public class AnalysisStepConfiguration
         // Nome da tabela
         builder.ToTable("AnalysisSteps");
 
-        // Chave primária
+        // Chave primÃ¡ria
         builder.HasKey(s => s.IdAnalysisStep);
 
         builder.Property(s => s.IdAnalysisStep)
@@ -28,12 +28,12 @@ public class AnalysisStepConfiguration
             .IsRequired()
             .HasMaxLength(100);
 
-        // Descrição
+        // DescriÃ§Ã£o
         builder.Property(s => s.Description)
             .IsRequired()
             .HasMaxLength(500);
 
-        // Ordem de execução
+        // Ordem de execuÃ§Ã£o
         builder.Property(s => s.Order)
             .IsRequired();
 
@@ -69,3 +69,4 @@ public class AnalysisStepConfiguration
         .IsUnique();
     }
 }
+
